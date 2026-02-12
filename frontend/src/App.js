@@ -1,41 +1,26 @@
-import React, { useState } from "react";
-import Login from "./Login";
-import Vote from "./Vote";
-import Result from "./Result";
-import "./App.css";
+import React from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import Home from './Home';
+import Login from './Login';
+import Vote from './Vote';
+import Result from './Result';
+import AdminDashboard from './AdminDashboard';
+import './App.css';
 
 function App() {
-  const [page, setPage] = useState("login");
-  const [voter, setVoter] = useState(null);
-
-  const handleLogin = (voterId) => {
-    setVoter(voterId);
-    setPage("vote");
-  };
-
-  const handleVoted = () => {
-    setPage("result");
-  };
-
-  const handleLogout = () => {
-    setVoter(null);
-    setPage("login");
-  };
-
   return (
-    <div className="App">
-      {page === "login" && <Login onLogin={handleLogin} />}
-      {page === "vote" && (
-        <Vote
-          voterId={voter}
-          onVoted={handleVoted}
-          onLogout={handleLogout}
-        />
-      )}
-      {page === "result" && (
-        <Result onBack={handleLogout} />
-      )}
-    </div>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login/:role" element={<Login />} />
+          <Route path="/vote" element={<Vote />} />
+          <Route path="/results" element={<Result />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 

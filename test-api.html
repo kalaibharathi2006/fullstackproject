@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>E-Voting API Test</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #0a1628; color: #fff; }
+        .test { margin: 20px 0; padding: 15px; background: #1a2a4a; border-radius: 8px; }
+        button { padding: 10px 20px; background: #c8a961; border: none; border-radius: 5px; cursor: pointer; }
+        .result { margin-top: 10px; padding: 10px; background: #0d1f3c; border-radius: 5px; }
+        .success { color: #4ade80; }
+        .error { color: #ef4444; }
+        input { padding: 8px; margin: 5px; border-radius: 4px; border: 1px solid #333; background: #111; color: #fff; }
+    </style>
+</head>
+<body>
+    <h1>🗳️ E-Voting API Test Page</h1>
+    
+    <div class="test">
+        <h3>Test 1: Admin Login</h3>
+        <button onclick="testAdminLogin()">Test Admin Login</button>
+        <div id="admin-result" class="result"></div>
+    </div>
+
+    <div class="test">
+        <h3>Test 2: Voter Login (Dynamic)</h3>
+        <input type="text" id="voter-id" placeholder="Enter any voter ID" value="vote@vote.com">
+        <button onclick="testVoterLogin()">Test Voter Login</button>
+        <div id="voter-result" class="result"></div>
+    </div>
+
+    <div class="test">
+        <h3>Test 3: Get Candidates</h3>
+        <button onclick="testGetCandidates()">Get Candidates</button>
+        <div id="candidates-result" class="result"></div>
+    </div>
+
+    <script>
+        async function testAdminLogin() {
+            const resultDiv = document.getElementById('admin-result');
+            resultDiv.innerHTML = 'Testing...';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ voterId: 'admin', password: 'admin123', role: 'admin' })
+                });
+                const data = await response.json();
+                resultDiv.innerHTML = `<span class="success">✅ Success!</span><br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+
+        async function testVoterLogin() {
+            const voterId = document.getElementById('voter-id').value;
+            const resultDiv = document.getElementById('voter-result');
+            resultDiv.innerHTML = 'Testing...';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ voterId: voterId, password: 'vote123', role: 'voter' })
+                });
+                const data = await response.json();
+                resultDiv.innerHTML = `<span class="success">✅ Success!</span><br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+
+        async function testGetCandidates() {
+            const resultDiv = document.getElementById('candidates-result');
+            resultDiv.innerHTML = 'Testing...';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/candidates');
+                const data = await response.json();
+                resultDiv.innerHTML = `<span class="success">✅ Success!</span><br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+    </script>
+</body>
+</html>

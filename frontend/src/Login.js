@@ -1,58 +1,74 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
+import './App.css';
 
-function Login({ onLogin }) {
-  const [voterId, setVoterId] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+function Login() {
+  const { role } = useParams();
+  const navigate = useNavigate();
+  const { login } = useAuth();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
+  const [voterId, setVoterId] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
 
+  const handleLogin = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ voterId, password }),
+      const response = await fetch('http://localhost:5000/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voterId, password, role })
       });
-      const data = await res.json();
 
-      if (res.ok) {
-        onLogin(data.voterId);
+      const data = await response.json();
+
+      if (data.success) {
+        login(data.user);
+        if (role === 'admin') navigate('/admin');
+        else if (role === 'government') navigate('/results');
+        else navigate('/vote');
       } else {
         setError(data.error);
       }
     } catch (err) {
-      setError("Server not reachable");
+      setError("Failed to connect to server");
     }
   };
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <h1>🗳️ E-Voting Platform</h1>
-        <p className="subtitle">Secure · Transparent · Democratic</p>
-        <form onSubmit={handleSubmit}>
-          <label>Voter ID</label>
-          <input
-            type="text"
-            value={voterId}
-            onChange={(e) => setVoterId(e.target.value)}
-            placeholder="Enter your Voter ID"
-            required
-          />
-          <label>Password</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter password"
-            required
-          />
-          {error && <p className="error">{error}</p>}
-          <button type="submit">Login to Vote</button>
-        </form>
-        <p className="hint">Demo password: vote123</p>
+    <div className="login-page">
+      <div className="login-box">
+        <a href="/" className="back-link">← Back to Home</a>
+
+        {/* Dynamic Title based on Role */}
+        <h1>
+          {role === 'admin' && '⚙️ Admin Panel'}
+          {role === 'government' && '🏛️ Government Portal'}
+          {role === 'voter' && '🗳️ Voter Login'}
+        </h1>
+        <p className="login-subtitle">Enter your credentials to continue</p>
+
+        {error && <div className="error-msg">{error}</div>}
+
+        <label>User ID</label>
+        <input
+          type="text"
+          placeholder="Enter your ID"
+          value={voterId}
+          onChange={(e) => setVoterId(e.target.value)}
+        />
+
+        <label>Password</label>
+        <input
+          type="password"
+          placeholder="Enter password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+
+        <button className="btn-gold" onClick={handleLogin}>
+          Sign In
+        </button>
       </div>
     </div>
   );

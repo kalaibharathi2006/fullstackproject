@@ -1,91 +1,129 @@
-const express = require("express");
-const cors = require("cors");
+const express = require('express');
+const cors = require('cors');
+const { readDB, writeDB } = require('./utils/db');
 
 const app = express();
-app.use(cors());
 app.use(express.json());
+app.use(cors());
 
-// In-memory data (replace with database for production)
-let candidates = [
-  { id: "1", name: "Candidate A", party: "Party 1", symbol: "🪷", votes: 0 },
-  { id: "2", name: "Candidate B", party: "Party 2", symbol: "✋", votes: 0 },
-  { id: "3", name: "Candidate C", party: "Party 3", symbol: "🧹", votes: 0 },
-  { id: "4", name: "NOTA", party: "None of the Above", symbol: "❌", votes: 0 },
-];
+// --- AUTHENTICATION ---
+app.post("/api/auth/login", (req, res) => {
+  const { voterId, password, role } = req.body;
+  const db = readDB();
 
-let votedUsers = [];
+  // For voters: Allow any ID with password "vote123" and auto-create if not exists
+  if (role === 'voter') {
+    if (password !== 'vote123') {
+      return res.status(401).json({ error: "Invalid credentials" });
+    }
 
-// Login route
-app.post("/api/login", (req, res) => {
-  const { voterId, password } = req.body;
-  if (!voterId || !password) {
-    return res.status(400).json({ error: "Voter ID and password required" });
+    let user = db.users.find(u => u.id === voterId);
+
+    // Auto-create voter if doesn't exist
+    if (!user) {
+      user = {
+        id: voterId,
+        password: 'vote123',
+        role: 'voter',
+        name: `Voter ${voterId}`,
+        hasVoted: false
+      };
+      db.users.push(user);
+      writeDB(db);
+    }
+
+    return res.json({ success: true, user: { id: user.id, role: user.role, name: user.name, hasVoted: user.hasVoted } });
   }
-  // Simple check (replace with real auth)
-  if (password === "vote123") {
-    return res.json({ success: true, voterId });
+
+  // For admin and government: Use existing authentication
+  const user = db.users.find(u => u.id === voterId && u.password === password);
+
+  if (!user) {
+    return res.status(401).json({ error: "Invalid credentials" });
   }
-  return res.status(401).json({ error: "Invalid credentials" });
+
+  if (role && user.role !== role) {
+    return res.status(403).json({ error: "Unauthorized role access" });
+  }
+
+  res.json({ success: true, user: { id: user.id, role: user.role, name: user.name, hasVoted: user.hasVoted } });
 });
 
-// Get candidates
+// --- CANDIDATES ---
 app.get("/api/candidates", (req, res) => {
-  res.json(candidates);
+  const db = readDB();
+  res.json(db.candidates);
 });
 
-// Cast vote
-app.post("/api/vote", (req, res) => {
-  const { voterId, candidateId } = req.body;
+app.post("/api/candidates", (req, res) => {
+  const { name, party, symbol } = req.body;
+  if (!name || !party || !symbol) return res.status(400).json({ error: "All fields required" });
 
-  if (votedUsers.includes(voterId)) {
-    return res.status(400).json({ error: "You have already voted" });
-  }
-
-  const candidate = candidates.find((c) => c.id === candidateId);
-  if (!candidate) {
-    return res.status(404).json({ error: "Candidate not found" });
-  }
-
-  candidate.votes += 1;
-  votedUsers.push(voterId);
-  res.json({ success: true, message: "Vote recorded successfully" });
+  const db = readDB();
+  const newCandidate = {
+    id: Date.now(),
+    name,
+    party,
+    symbol,
+    votes: 0
+  };
+  db.candidates.push(newCandidate);
+  writeDB(db);
+  res.json({ success: true, candidate: newCandidate });
 });
 
-// Get results
-app.get("/api/results", (req, res) => {
-  res.json(candidates);
-});
-
-const PORT = 5000;
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
-// Admin endpoints
-app.post('/api/admin/candidates', (req, res) => {
-  const { name, party, symbol, color } = req.body;
-  const newCandidate = { id: Date.now().toString(), name, party, symbol, color, votes: 0 };
-  candidates.push(newCandidate);
-  res.json({ success: true, candidates });
-});
-
-app.put('/api/admin/candidates/:id', (req, res) => {
-  const { name, party, symbol, color } = req.body;
-  candidates = candidates.map(c => c.id === req.params.id ? { ...c, name, party, symbol, color } : c);
-  res.json({ success: true, candidates });
-});
-
-app.delete('/api/admin/candidates/:id', (req, res) => {
-  candidates = candidates.filter(c => c.id !== req.params.id);
-  res.json({ success: true, candidates });
-});
-
-app.post('/api/admin/reset', (req, res) => {
-  candidates.forEach(c => c.votes = 0);
-  votedUsers = [];
+app.delete("/api/candidates/:id", (req, res) => {
+  const { id } = req.params;
+  const db = readDB();
+  db.candidates = db.candidates.filter(c => c.id != id);
+  writeDB(db);
   res.json({ success: true });
 });
 
-app.get('/api/admin/stats', (req, res) => {
-  const totalVotes = candidates.reduce((sum, c) => sum + c.votes, 0);
-  res.json({ totalVotes, totalVoters: votedUsers.length, candidates });
+// --- VOTING ---
+app.post("/api/vote", (req, res) => {
+  const { voterId, candidateId } = req.body;
+  const db = readDB();
+
+  const userIndex = db.users.findIndex(u => u.id === voterId);
+  if (userIndex === -1) return res.status(404).json({ error: "User not found" });
+
+  if (db.users[userIndex].hasVoted) {
+    return res.status(400).json({ error: "You have already voted!" });
+  }
+
+  const candidate = db.candidates.find(c => c.id == candidateId);
+  if (!candidate) return res.status(404).json({ error: "Candidate not found" });
+
+  // Record vote
+  candidate.votes += 1;
+  db.users[userIndex].hasVoted = true;
+
+  writeDB(db);
+  res.json({ success: true });
 });
+
+// --- RESULTS & SETTINGS ---
+app.get("/api/results", (req, res) => {
+  const db = readDB();
+  const totalVotes = db.candidates.reduce((sum, c) => sum + c.votes, 0);
+  res.json({
+    candidates: db.candidates,
+    totalVotes,
+    stats: {
+      totalVoters: db.users.filter(u => u.role === 'voter').length,
+      votesCast: totalVotes
+    }
+  });
+});
+
+app.post("/api/reset", (req, res) => {
+  const db = readDB();
+  db.candidates.forEach(c => c.votes = 0);
+  db.users.forEach(u => u.hasVoted = false);
+  writeDB(db);
+  res.json({ success: true, message: "Election reset successfully" });
+});
+
+const PORT = 5000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

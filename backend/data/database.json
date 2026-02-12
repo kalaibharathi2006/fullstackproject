@@ -1,0 +1,128 @@
+{
+  "users": [
+    {
+      "id": "admin",
+      "password": "admin123",
+      "role": "admin",
+      "name": "System Administrator",
+      "hasVoted": false
+    },
+    {
+      "id": "gov",
+      "password": "gov123",
+      "role": "government",
+      "name": "Government Official",
+      "hasVoted": false
+    },
+    {
+      "id": "voter1",
+      "password": "vote123",
+      "role": "voter",
+      "name": "John Doe",
+      "hasVoted": false
+    },
+    {
+      "id": "voter2",
+      "password": "vote123",
+      "role": "voter",
+      "name": "Jane Smith",
+      "hasVoted": false
+    },
+    {
+      "id": "voter3",
+      "password": "vote123",
+      "role": "voter",
+      "name": "Alice Johnson",
+      "hasVoted": false
+    },
+    {
+      "id": "vote@vote.com",
+      "password": "vote123",
+      "role": "voter",
+      "name": "Voter vote@vote.com",
+      "hasVoted": true
+    },
+    {
+      "id": "vote1@vote.com",
+      "password": "vote123",
+      "role": "voter",
+      "name": "Voter vote1@vote.com",
+      "hasVoted": false
+    },
+    {
+      "id": "vote7@vote.com",
+      "password": "vote123",
+      "role": "voter",
+      "name": "Voter vote7@vote.com",
+      "hasVoted": false
+    },
+    {
+      "id": "shivani@vote.com",
+      "password": "vote123",
+      "role": "voter",
+      "name": "Voter shivani@vote.com",
+      "hasVoted": false
+    },
+    {
+      "id": "vote9@vote.com",
+      "password": "vote123",
+      "role": "voter",
+      "name": "Voter vote9@vote.com",
+      "hasVoted": true
+    },
+    {
+      "id": "jos@vote.com",
+      "password": "vote123",
+      "role": "voter",
+      "name": "Voter jos@vote.com",
+      "hasVoted": true
+    }
+  ],
+  "candidates": [
+    {
+      "id": 1,
+      "name": "Candidate A",
+      "party": "Party 1",
+      "votes": 1,
+      "symbol": "🌺"
+    },
+    {
+      "id": 2,
+      "name": "Candidate B",
+      "party": "Party 2",
+      "votes": 0,
+      "symbol": "✋"
+    },
+    {
+      "id": 3,
+      "name": "Candidate C",
+      "party": "Party 3",
+      "votes": 0,
+      "symbol": "🧹"
+    },
+    {
+      "id": 4,
+      "name": "NOTA",
+      "party": "None of the Above",
+      "votes": 0,
+      "symbol": "❌"
+    },
+    {
+      "id": 1770739591241,
+      "name": "Test Candidate",
+      "party": "Test Party",
+      "symbol": "🧪",
+      "votes": 0
+    },
+    {
+      "id": 1770824016666,
+      "name": "Candidate D",
+      "party": "party 5",
+      "symbol": "❤️",
+      "votes": 2
+    }
+  ],
+  "settings": {
+    "electionActive": true
+  }
+}
