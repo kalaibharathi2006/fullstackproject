@@ -76,6 +76,20 @@
       "role": "voter",
       "name": "Voter jos@vote.com",
       "hasVoted": true
+    },
+    {
+      "id": "voe@vote.com",
+      "password": "vote123",
+      "role": "voter",
+      "name": "Voter voe@vote.com",
+      "hasVoted": false
+    },
+    {
+      "id": "k@vote.com",
+      "password": "vote123",
+      "role": "voter",
+      "name": "Voter k@vote.com",
+      "hasVoted": false
     }
   ],
   "candidates": [
